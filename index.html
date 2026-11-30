@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Assistente do Professor</title>
+
+<style>
+
+body{
+    font-family: "Segoe UI", Arial, sans-serif;
+    background:#1e1e1e;
+    color:white;
+    padding:40px;
+}
+
+.container{
+    background:#2d2d2d;
+    padding:25px;
+    border-radius:16px;
+    width:100%;
+    box-shadow:0 4px 20px rgba(0,0,0,0.3);
+}
+
+textarea{
+    width:100%;
+    box-sizing:border-box;
+    height:120px;
+    padding:15px;
+    font-size:16px;
+    background:#3a3a3a;
+    color:white;
+    border:1px solid #555;
+    border-radius:10px;
+    resize:none;
+}
+
+textarea::placeholder{
+    color:#b0b0b0;
+}
+
+button{
+    margin-top:10px;
+    padding:10px 20px;
+    font-size:15px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+button:hover{
+    background:#1d4ed8;
+    transform:translateY(-1px);
+}
+
+#resposta{
+    margin-top:20px;
+    padding:20px;
+    border:1px solid #444;
+    border-radius:12px;
+    background:#363636;
+    color:white;
+    line-height:1.6;
+}
+
+#favoritos{
+    margin-top:20px;
+    padding:20px;
+    border:1px solid #444;
+    border-radius:12px;
+    background:#363636;
+    color:white;
+}
+
+#favoritos ul{
+    padding-left:20px;
+}
+
+#favoritos li{
+    margin-bottom:10px;
+    cursor:pointer;
+    padding:12px;
+    border-radius:10px;
+    background:#444;
+    border:1px solid #555;
+    color:white;
+    list-style:none;
+}
+
+#favoritos li:hover{
+    background:#505050;
+    color:#60a5fa;
+}
+
+.layout{
+    display:flex;
+    gap:25px;
+    align-items:flex-start;
+}
+
+.sidebar{
+    width:400px;
+    position:sticky;
+    top:20px;
+    height:fit-content;
+    max-height:95vh;
+    overflow-y:auto;
+}
+
+.main{
+    flex:1;
+}
+
+.kpi-card{
+    background:#363636;
+    border:1px solid #444;
+    border-radius:12px;
+    padding:10px;
+    margin-bottom:15px;
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+}
+
+.kpi-card img{
+    width:100%;
+    border-radius:8px;
+    display:block;
+}
+
+.sidebar-title{
+    font-size:24px;
+    margin-top:0;
+    margin-bottom:15px;
+    color:#60a5fa;
+}
+
+hr{
+    border:none;
+    border-top:1px solid #555;
+    margin:15px 0;
+}
+
+.favorito-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.btn-remover{
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    font-size:18px;
+    padding:5px;
+    color:#ff6b6b;
+}
+
+.btn-remover:hover{
+    transform:scale(1.15);
+    background:transparent;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<div class="sidebar">
+
+    <h2 class="sidebar-title">
+        Indicadores
+    </h2>
+
+    <div class="kpi-card">
+        <img src="imagens/evasao.png" alt="Evasão">
+    </div>
+
+    <div class="kpi-card">
+        <img src="imagens/geral.png" alt="Indicadores Gerais">
+    </div>
+
+    <div class="kpi-card">
+        <img src="imagens/turno.png" alt="Turno">
+    </div>
+
+    <div class="kpi-card">
+        <img src="imagens/etniaNorte.png" alt="Etnias no Norte">
+    </div>
+
+    <div class="kpi-card">
+        <img src="imagens/generoSI.png" alt="Gênero no curso SI">
+    </div>
+
+    <div class="kpi-card">
+        <img src="imagens/generoSudeste.png" alt="Gênero na região Sudeste">
+    </div>
+
+</div>
+
+<div class="main">
+
+    <div class="container">
+	<h1>Assistente Inteligente de Dados</h1>
+	<p style="color:#b0b0b0;">
+	Sistema RAG para consulta ao Censo da Educação Superior 2024
+	</p>
+
+<textarea
+id="pergunta"
+placeholder="Digite sua pergunta aqui..."
+onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); perguntar();}">
+</textarea>
+
+<br>
+
+<button onclick="perguntar()">
+Perguntar
+</button>
+
+<div id="resposta">
+A resposta aparecerá aqui.
+</div>
+
+<div id="favoritos">
+    <h3>⭐Favoritos</h3>
+    <ul id="listaFavoritos"></ul>
+</div>
+
+</div> <!-- container -->
+</div> <!-- main -->
+</div> <!-- layout -->
+
+<script>
+
+let ultimaPergunta = "";
+let ultimaResposta = "";
+
+async function perguntar(){
+
+    const pergunta =
+        document.getElementById("pergunta").value;
+
+    document.getElementById("resposta").innerHTML =
+        "Consultando documentos...";
+
+    const resposta = await fetch(
+        "http://127.0.0.1:8000/chat",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                texto: pergunta
+            })
+        }
+    );
+
+    const dados = await resposta.json();
+
+    ultimaPergunta = pergunta;
+    ultimaResposta = dados.resposta;
+
+    document.getElementById("resposta").innerHTML =
+        dados.resposta + 
+	"<hr><b>Fontes:</b><br>" +
+	dados.fontes.join("<br>") +
+	"<br><br>" +
+	"<button onclick='favoritar()'>⭐Favoritar</button>";
+}
+
+function favoritar(){
+	let favoritos =
+	    JSON.parse(
+	        localStorage.getItem("favoritos")
+	    ) || [];
+
+	const existe = favoritos.some(
+	    item => item.pergunta === ultimaPergunta
+	);
+
+	if(existe){
+	    alert("Essa pergunta já está nos favoritos!");
+	    return;
+	}
+
+	favoritos.push({
+	    pergunta: ultimaPergunta,
+	    resposta: ultimaResposta
+	});
+
+	localStorage.setItem(
+	    "favoritos",
+	    JSON.stringify(favoritos)
+	);
+
+	carregarFavoritos();
+
+	alert("Pergunta adicionada aos favoritos!");
+}
+
+function removerFavorito(index){
+
+    if(!confirm("Remover esta pergunta dos favoritos?")){
+	return;
+    }
+
+    let favoritos =
+        JSON.parse(
+            localStorage.getItem("favoritos")
+        ) || [];
+
+    favoritos.splice(index, 1);
+
+    localStorage.setItem(
+        "favoritos",
+        JSON.stringify(favoritos)
+    );
+
+    carregarFavoritos();
+}
+
+
+function carregarFavoritos(){
+	const lista =
+	    document.getElementById("listaFavoritos");
+
+	lista.innerHTML = "";
+
+	let favoritos =
+	    JSON.parse(
+	        localStorage.getItem("favoritos")
+	    ) || [];
+
+	favoritos.forEach((item, index)=>{
+
+	    const li = document.createElement("li");
+
+	    li.innerHTML = `
+   	        <div class="favorito-item">
+        	    <span>${item.pergunta}</span>
+        	    <button class="btn-remover"
+            		onclick="event.stopPropagation(); removerFavorito(${index})">
+            		❌
+        	    </button>
+    		</div>
+	    `;
+
+	    li.onclick = () => {
+
+	        document.getElementById("resposta").innerHTML =
+		    "<b>Pergunta:</b><br>" +
+		    item.pergunta +
+		    "<hr>" +
+		    "<b>Resposta:</b><br>" +
+		    item.resposta;
+	    };
+
+	    lista.appendChild(li);
+
+	});
+}
+
+carregarFavoritos();
+	
+</script>
+
+</body>
+</html>
