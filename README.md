@@ -20,3 +20,6 @@ Esta pesquisa foi desenvolvida exclusivamente com dados secundários proveniente
 Não foram utilizados, coletados ou divulgados dados pessoais ou sensíveis que possibilitassem a identificação de indivíduos. 
 Dessa forma, por não envolver seres humanos de forma direta ou indireta, não houve necessidade de submissão do projeto ao Comitê de Ética em Pesquisa da instituição. 
 Todas as fontes de dados empregadas no estudo encontram-se devidamente identificadas e referenciadas na seção de Referências. 
+
+Script correto para rodar o Streamlit e o agente de dados: teste_dashboard.py
+No anaconda prompt: streamlit run teste_dashboard.py
